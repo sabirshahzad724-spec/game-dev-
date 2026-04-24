@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>COSMIC SOVEREIGNTY - SABIR SHAHZAD EDITION</title>
+    <style>
+        /* COSMIC SOVEREIGNTY: SIGNATURE EDITION
+           ARCHITECTED BY SABIR SHAHZAD
+        */
+        :root {
+            --neon-cyan: #00f2ff;
+            --neon-magenta: #ff00e1;
+            --neon-green: #00ff95;
+            --neon-yellow: #f4ff40;
+            --deep-space: #010208;
+            --panel-bg: rgba(6, 12, 34, 0.9);
+            --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-main); }
+        body { background: var(--deep-space); color: #fff; overflow: hidden; height: 100vh; width: 100vw; }
+
+        canvas#bg-stars { position: fixed; inset: 0; z-index: -1; }
+
+        /* --- PRE-GAME MENU --- */
+        .master-overlay {
+            position: fixed; inset: 0; z-index: 1000; background: radial-gradient(circle at center, #0a1128 0%, #010208 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: transform 0.8s cubic-bezier(0.86, 0, 0.07, 1);
+        }
+        .hidden-screen { transform: translateY(-100%); pointer-events: none; }
+
+        .signature-credit {
+            position: absolute; bottom: 30px; font-size: 1.2rem; letter-spacing: 5px;
+            color: rgba(255,255,255,0.3); font-weight: 200; text-transform: uppercase;
+        }
+        .signature-credit b { color: var(--neon-cyan); letter-spacing: 2px; }
+
+        .branding-title {
+            text-align: center; margin-bottom: 2rem;
+        }
+        .branding-title h1 {
+            font-size: 5rem; font-weight: 900; letter-spacing: 10px;
+            background: linear-gradient(to bottom, #fff, var(--neon-cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 242, 255, 0.5);
+        }
+
+        .menu-card {
+            background: rgba(255,255,255,0.05); padding: 40px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+            width: 500px; max-width: 90vw;
+        }
+
+        .player-input-row {
+            display: flex; align-items: center; gap: 15px; margin-bottom: 15px;
+            background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px;
+            border: 1px solid transparent; transition: 0.3s;
+        }
+        .player-input-row:focus-within { border-color: var(--neon-cyan); box-shadow: 0 0 15px rgba(0,242,255,0.2); }
+        .input-avatar { width: 40px; height: 40px; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; }
+        .input-field {
+            background: transparent; border: none; color: #fff; font-size: 1.1rem; flex: 1; outline: none;
+            border-bottom: 1px solid #333; padding: 5px;
+        }
+
+        .primary-btn {
+            width: 100%; padding: 20px; margin-top: 20px; background: transparent;
+            border: 2px solid var(--neon-cyan); color: var(--neon-cyan);
+            font-size: 1.2rem; font-weight: 900; text-transform: uppercase; letter-spacing: 3px;
+            cursor: pointer; transition: 0.3s; border-radius: 10px;
+        }
+        .primary-btn:hover { background: var(--neon-cyan); color: #000; box-shadow: 0 0 40px var(--neon-cyan); }
+
+        /* --- GAME UI --- */
+        #main-stage {
+            display: grid; grid-template-columns: 320px 1fr 340px; gap: 20px;
+            height: 100vh; padding: 20px; opacity: 0; transition: opacity 1s;
+        }
+
+        .side-panel {
+            background: var(--panel-bg); border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);
+            display: flex; flex-direction: column; overflow: hidden; position: relative;
+        }
+        .panel-header {
+            padding: 20px; background: rgba(255,255,255,0.03); text-align: center;
+            font-weight: 900; text-transform: uppercase; color: var(--neon-cyan); letter-spacing: 2px;
+        }
+
+        #roster { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .pilot-card {
+            padding: 15px; border-radius: 12px; background: rgba(255,255,255,0.02);
+            border: 1px solid transparent; display: flex; align-items: center; gap: 15px; transition: 0.4s;
+        }
+        .pilot-card.active {
+            border-color: var(--neon-cyan); background: rgba(0,242,255,0.1); transform: scale(1.05);
+        }
+
+        #board-wrapper {
+            background: rgba(0,0,0,0.5); border-radius: 25px; border: 1px solid rgba(0, 242, 255, 0.2);
+            display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;
+        }
+        canvas#game-canvas { width: 100%; height: 100%; object-fit: contain; }
+
+        .dice-control {
+            padding: 30px; display: flex; flex-direction: column; align-items: center; gap: 25px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+        }
+        #btn-roll {
+            width: 100%; padding: 25px; font-size: 1.5rem; font-weight: 900;
+            background: transparent; border: 2px solid var(--neon-green); color: var(--neon-green);
+            border-radius: 15px; cursor: pointer; text-transform: uppercase; transition: 0.3s;
+        }
+        #btn-roll:hover:not(:disabled) { background: var(--neon-green); color: #000; box-shadow: 0 0 30px var(--neon-green); }
+
+        #log-feed {
+            flex: 1; margin: 15px; padding: 15px; background: rgba(0,0,0,0.4); border-radius: 10px;
+            font-family: monospace; font-size: 0.85rem; color: #aaa; overflow-y: auto;
+        }
+
+        /* 3D DICE SYSTEM */
+        .dice-box { width: 80px; height: 80px; perspective: 400px; }
+        .dice-cube {
+            width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .face {
+            position: absolute; width: 80px; height: 80px; background: #050510;
+            border: 2px solid var(--neon-cyan); border-radius: 10px; display: grid;
+            grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 8px; box-shadow: inset 0 0 15px var(--neon-cyan);
+        }
+        .dot { background: #fff; border-radius: 50%; width: 12px; height: 12px; align-self: center; justify-self: center; box-shadow: 0 0 10px #fff; }
+        
+        .f1 { transform: translateZ(40px); }
+        .f2 { transform: rotateY(180deg) translateZ(40px); }
+        .f3 { transform: rotateY(90deg) translateZ(40px); }
+        .f4 { transform: rotateY(-90deg) translateZ(40px); }
+        .f5 { transform: rotateX(90deg) translateZ(40px); }
+        .f6 { transform: rotateX(-90deg) translateZ(40px); }
+
+        /* VICTORY OVERLAY */
+        #victory-screen {
+            background: rgba(0,0,0,0.95); backdrop-filter: blur(20px);
+        }
+
+        .author-tag {
+            font-weight: 900; color: var(--neon-cyan); font-size: 2rem; margin-bottom: 20px;
+        }
+
+        #audio-toggle {
+            position: absolute; top: 20px; right: 20px; cursor: pointer; 
+            font-size: 1.5rem; opacity: 0.6; transition: 0.3s; z-index: 10;
+        }
+        #audio-toggle:hover { opacity: 1; transform: scale(1.1); }
+
+        @media (max-width: 1100px) {
+            #main-stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; height: auto; }
+            #board-wrapper { height: 90vw; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-stars"></canvas>
+
+    <div id="setup-screen" class="master-overlay">
+        <div class="branding-title">
+            <h1>COSMIC<br>SOVEREIGNTY</h1>
+            <p style="color: var(--neon-magenta); letter-spacing: 5px; font-weight: bold;">SIGNATURE EDITION</p>
+        </div>
+
+        <div class="menu-card">
+            <h3 style="margin-bottom: 20px; text-align: center; color: #888;">REGISTER PILOT CODENAMES</h3>
+            <div id="input-container"></div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="primary-btn" style="flex: 1; border-color: #666; color: #ccc;" onclick="Menu.adjustCount(-1)">- REMOVE</button>
+                <button class="primary-btn" style="flex: 1; border-color: #666; color: #ccc;" onclick="Menu.adjustCount(1)">+ ADD</button>
+            </div>
+            <button class="primary-btn" onclick="Menu.launch()">LAUNCH MISSION</button>
+        </div>
+
+        <div class="signature-credit">Build by <b>SABIR SHAHZAD</b></div>
+    </div>
+
+    <div id="victory-screen" class="master-overlay hidden-screen">
+        <div class="author-tag">SABIR SHAHZAD PRESENTS</div>
+        <h1 id="winner-text" class="branding-title" style="font-size: 4rem;">PILOT ONE WINS</h1>
+        <p style="font-size: 1.2rem; letter-spacing: 8px; margin-bottom: 40px;">UNIVERSE COLONIZED</p>
+        <button class="primary-btn" style="width: 300px;" onclick="location.reload()">RE-INITIALIZE</button>
+    </div>
+
+    <main id="main-stage">
+        <section class="side-panel">
+            <div class="panel-header">Mission Status</div>
+            <div id="roster"></div>
+            <div style="padding: 20px; font-family: monospace; border-top: 1px solid #222;">
+                <div style="color: var(--neon-green)">● REACTOR: STABLE</div>
+                <div style="color: var(--neon-cyan)">● NAV-COM: ACTIVE</div>
+                <div style="margin-top: 15px; color: #555; font-size: 0.7rem;">BUILD: SS_SIGNATURE_4.0</div>
+            </div>
+        </section>
+
+        <section id="board-wrapper">
+            <div id="audio-toggle" onclick="AudioEngine.toggleMute()">🔊</div>
+            <canvas id="game-canvas"></canvas>
+            <div style="position: absolute; top: 15px; right: 20px; font-size: 0.8rem; color: rgba(255,255,255,0.2); font-weight: 900; letter-spacing: 2px;">
+                SABIR SHAHZAD ENGINE
+            </div>
+        </section>
+
+        <section class="side-panel">
+            <div class="panel-header">Command Link</div>
+            <div id="log-feed"></div>
+
+            <div class="dice-control">
+                <div style="text-align: center;">
+                    <div style="font-size: 0.7rem; color: #555; text-transform: uppercase;">Authority</div>
+                    <div id="active-name" style="font-size: 1.8rem; font-weight: 900; color: var(--neon-cyan);">PLAYER 1</div>
+                </div>
+
+                <div class="dice-box">
+                    <div id="dice" class="dice-cube">
+                        <div class="face f1"><div class="dot" style="grid-area: 2/2;"></div></div>
+                        <div class="face f2"><div class="dot" style="grid-area: 1/1;"></div><div class="dot" style="grid-area: 3/3;"></div></div>
+                        <div class="face f3"><div class="dot" style="grid-area: 1/1;"></div><div class="dot" style="grid-area: 2/2;"></div><div class="dot" style="grid-area: 3/3;"></div></div>
+                        <div class="face f4"><div class="dot" style="grid-area: 1/1;"></div><div class="dot" style="grid-area: 1/3;"></div><div class="dot" style="grid-area: 3/1;"></div><div class="dot" style="grid-area: 3/3;"></div></div>
+                        <div class="face f5"><div class="dot" style="grid-area: 1/1;"></div><div class="dot" style="grid-area: 1/3;"></div><div class="dot" style="grid-area: 2/2;"></div><div class="dot" style="grid-area: 3/1;"></div><div class="dot" style="grid-area: 3/3;"></div></div>
+                        <div class="face f6"><div class="dot" style="grid-area: 1/1;"></div><div class="dot" style="grid-area: 1/3;"></div><div class="dot" style="grid-area: 2/1;"></div><div class="dot" style="grid-area: 2/3;"></div><div class="dot" style="grid-area: 3/1;"></div><div class="dot" style="grid-area: 3/3;"></div></div>
+                    </div>
+                </div>
+
+                <button id="btn-roll">ENGAGE THRUSTERS</button>
+            </div>
+        </section>
+    </main>
+
+<script>
+/**
+ * ARCHITECT: SABIR SHAHZAD
+ * AUDIO MODULE V4: ROBUST FILE HANDLING
+ */
+
+const AudioEngine = {
+    muted: false,
+    // Add your file names here. 
+    // They MUST be in the same folder as index.html
+    paths: {
+        click: 'gunshotjbudden.mp3',
+        thrust: 'chalo.mp3', 
+        ladder: 'arpit-bala-ure-vai.mp3',
+        snake: 'fahhhhh.mp3',
+        victory: 'arpit-bala-ure-vai.mp3',
+        warp: 'warp.mp3'
+    },
+    
+    // Internal cache for Audio objects
+    sounds: {},
+
+    init() {
+        // Pre-create Audio objects
+        for (const [key, path] of Object.entries(this.paths)) {
+            const a = new Audio(path);
+            a.onerror = () => console.warn(`Sound File Missing: ${path}. Continuing without sound.`);
+            this.sounds[key] = a;
+        }
+    },
+
+    toggleMute() {
+        this.muted = !this.muted;
+        document.getElementById('audio-toggle').innerText = this.muted ? '🔇' : '🔊';
+    },
+
+    play(key) {
+        if (this.muted) return;
+        const s = this.sounds[key];
+        if (s) {
+            s.currentTime = 0; // Restart if already playing
+            s.play().catch(e => {
+                // Browsers often block auto-play until first click
+                console.log("Audio playback blocked by browser until user interaction.");
+            });
+        }
+    },
+
+    // --- GAME EVENT TRIGGERS ---
+    click() { this.play('click'); },
+    thrust() { this.play('thrust'); },
+    ladderUp() { this.play('ladder'); },
+    snakeBite() { this.play('snake'); },
+    victory() { this.play('victory'); },
+    warp() { this.play('warp'); }
+};
+
+const Menu = {
+    count: 2,
+    avatars: ['👩‍🚀', '👽', '🤖', '👾'],
+    colors: ['#00f2ff', '#ff00e1', '#00ff95', '#f4ff40'],
+    init() { 
+        this.renderInputs(); 
+        AudioEngine.init(); // Initialize sound engine
+    },
+    adjustCount(delta) {
+        AudioEngine.click();
+        this.count = Math.max(2, Math.min(4, this.count + delta));
+        this.renderInputs();
+    },
+    renderInputs() {
+        const container = document.getElementById('input-container');
+        container.innerHTML = '';
+        for (let i = 0; i < this.count; i++) {
+            const div = document.createElement('div');
+            div.className = 'player-input-row';
+            div.innerHTML = `
+                <div class="input-avatar" style="color:${this.colors[i]}">${this.avatars[i]}</div>
+                <input class="input-field" id="p-name-${i}" value="PILOT ${i+1}" maxlength="12">
+            `;
+            container.appendChild(div);
+        }
+    },
+    launch() {
+        AudioEngine.warp();
+        const players = [];
+        for (let i = 0; i < this.count; i++) {
+            players.push({
+                name: document.getElementById(`p-name-${i}`).value.toUpperCase(),
+                avatar: this.avatars[i],
+                color: this.colors[i],
+                cell: 1,
+                visPos: 1
+            });
+        }
+        document.getElementById('setup-screen').classList.add('hidden-screen');
+        setTimeout(() => {
+            document.getElementById('main-stage').style.opacity = '1';
+            Game.start(players);
+        }, 500);
+    }
+};
+
+const Game = {
+    players: [],
+    turn: 0,
+    isBusy: false,
+    cells: 100,
+    ladders: { 3:22, 8:30, 28:84, 40:59, 58:77, 75:96, 42:61 },
+    snakes: { 17:7, 52:29, 62:19, 95:75, 98:12, 35:5, 48:26 },
+    canvas: null,
+    ctx: null,
+    cellSize: 0,
+    boardDim: 0,
+
+    start(playerData) {
+        this.players = playerData;
+        this.canvas = document.getElementById('game-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        this.renderLoop();
+        this.updateUI();
+        this.log("Mission Initiated. All Pilots on-grid.", "cyan");
+        document.getElementById('btn-roll').onclick = () => this.roll();
+        window.addEventListener('resize', () => this.resize());
+    },
+
+    resize() {
+        const wrapper = document.getElementById('board-wrapper');
+        const dpr = window.devicePixelRatio || 1;
+        const size = Math.min(wrapper.clientWidth, wrapper.clientHeight) - 40;
+        this.boardDim = size;
+        this.cellSize = size / 10;
+        this.canvas.width = size * dpr;
+        this.canvas.height = size * dpr;
+        this.canvas.style.width = size + 'px';
+        this.canvas.style.height = size + 'px';
+        this.ctx.scale(dpr, dpr);
+    },
+
+    getCoords(num) {
+        const idx = num - 1;
+        let row = Math.floor(idx / 10);
+        let col = idx % 10;
+        if (row % 2 !== 0) col = 9 - col;
+        return {
+            x: col * this.cellSize + this.cellSize/2,
+            y: this.boardDim - (row * this.cellSize + this.cellSize/2)
+        };
+    },
+
+    async roll() {
+        if (this.isBusy) return;
+        this.isBusy = true;
+        AudioEngine.click();
+        document.getElementById('btn-roll').disabled = true;
+
+        const result = Math.floor(Math.random() * 6) + 1;
+        const cube = document.getElementById('dice');
+        const rX = Math.random() * 360 + 720;
+        const rY = Math.random() * 360 + 720;
+        cube.style.transform = `rotateX(${rX}deg) rotateY(${rY}deg)`;
+
+        this.log(`${this.players[this.turn].name} engaging thrusters: ${result}u`, "white");
+
+        setTimeout(async () => {
+            const targets = { 1: [0, 0], 2: [0, 180], 3: [0, -90], 4: [0, 90], 5: [-90, 0], 6: [90, 0] };
+            const [tx, ty] = targets[result];
+            cube.style.transform = `rotateX(${tx}deg) rotateY(${ty}deg)`;
+            await this.movePilot(this.players[this.turn], result);
+            this.nextTurn();
+        }, 1000);
+    },
+
+    async movePilot(p, steps) {
+        for (let i = 0; i < steps; i++) {
+            if (p.cell >= 100) break;
+            p.cell++;
+            AudioEngine.thrust();
+            await this.tween(p, 300);
+        }
+
+        if (this.ladders[p.cell]) {
+            this.log(`${p.name} - ROCKET IGNITION!`, "green");
+            AudioEngine.ladderUp(); 
+            p.cell = this.ladders[p.cell];
+            await this.tween(p, 800);
+        } else if (this.snakes[p.cell]) {
+            this.log(`${p.name} - BREACH IN SHIP HULL!`, "magenta");
+            AudioEngine.snakeBite(); 
+            p.cell = this.snakes[p.cell];
+            await this.tween(p, 800);
+        }
+
+        if (p.cell === 100) this.victory(p);
+    },
+
+    tween(p, ms) {
+        return new Promise(res => {
+            const start = p.visPos;
+            const diff = p.cell - start;
+            const startTime = performance.now();
+            const step = (now) => {
+                const el = now - startTime;
+                const prog = Math.min(el / ms, 1);
+                const ease = 1 - Math.pow(1 - prog, 3);
+                p.visPos = start + diff * ease;
+                if (prog < 1) requestAnimationFrame(step);
+                else res();
+            };
+            requestAnimationFrame(step);
+        });
+    },
+
+    nextTurn() {
+        if (this.players[this.turn].cell >= 100) return;
+        this.turn = (this.turn + 1) % this.players.length;
+        this.isBusy = false;
+        document.getElementById('btn-roll').disabled = false;
+        this.updateUI();
+    },
+
+    updateUI() {
+        const roster = document.getElementById('roster');
+        roster.innerHTML = '';
+        this.players.forEach((p, i) => {
+            const div = document.createElement('div');
+            div.className = `pilot-card ${i === this.turn ? 'active' : ''}`;
+            div.innerHTML = `
+                <div style="font-size:1.8rem; filter:drop-shadow(0 0 5px ${p.color})">${p.avatar}</div>
+                <div style="flex:1">
+                    <div style="font-weight:900; color:${p.color}">${p.name}</div>
+                    <div style="font-size:0.7rem; font-family:monospace; opacity:0.6">POSITION: ${Math.floor(p.visPos)}/100</div>
+                </div>
+            `;
+            roster.appendChild(div);
+        });
+        const active = this.players[this.turn];
+        document.getElementById('active-name').innerText = active.name;
+        document.getElementById('active-name').style.color = active.color;
+    },
+
+    log(msg, color) {
+        const feed = document.getElementById('log-feed');
+        const entry = document.createElement('div');
+        entry.style.marginBottom = '8px';
+        entry.style.color = color === 'white' ? '#fff' : `var(--neon-${color})`;
+        entry.innerHTML = `<span style="opacity:0.3">[${new Date().toLocaleTimeString().split(' ')[0]}]</span> ${msg}`;
+        feed.prepend(entry);
+    },
+
+    victory(p) {
+        AudioEngine.victory(); 
+        const screen = document.getElementById('victory-screen');
+        screen.classList.remove('hidden-screen');
+        document.getElementById('winner-text').innerText = `${p.name} REACHED ZENITH`;
+        document.getElementById('winner-text').style.color = p.color;
+    },
+
+    renderLoop() {
+        const ctx = this.ctx;
+        const time = performance.now() / 1000;
+        const draw = () => {
+            ctx.clearRect(0, 0, this.boardDim, this.boardDim);
+            for (let i = 1; i <= 100; i++) {
+                const {x, y} = this.getCoords(i);
+                const even = (Math.floor((i-1)/10) + (i-1)%10) % 2 === 0;
+                ctx.fillStyle = even ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.3)';
+                ctx.fillRect(x - this.cellSize/2, y - this.cellSize/2, this.cellSize, this.cellSize);
+                ctx.strokeStyle = 'rgba(0, 242, 255, 0.1)';
+                ctx.strokeRect(x - this.cellSize/2, y - this.cellSize/2, this.cellSize, this.cellSize);
+                ctx.fillStyle = 'rgba(255,255,255,0.15)';
+                ctx.font = '10px monospace';
+                ctx.fillText(i, x - this.cellSize/2 + 5, y - this.cellSize/2 + 12);
+            }
+            Object.entries(this.ladders).forEach(([s, e]) => {
+                const p1 = this.getCoords(parseInt(s)), p2 = this.getCoords(e);
+                ctx.save(); ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+                ctx.lineWidth = 6; ctx.strokeStyle = '#00ff95'; ctx.shadowBlur = 15; ctx.shadowColor = '#00ff95';
+                ctx.setLineDash([10, 10]); ctx.lineDashOffset = -time * 30; ctx.stroke(); ctx.restore();
+            });
+            Object.entries(this.snakes).forEach(([s, e]) => {
+                const p1 = this.getCoords(parseInt(s)), p2 = this.getCoords(e);
+                ctx.save(); ctx.beginPath(); ctx.moveTo(p1.x, p1.y);
+                ctx.quadraticCurveTo(p1.x + 50 * Math.sin(time), (p1.y+p2.y)/2, p2.x, p2.y);
+                ctx.lineWidth = 4; ctx.strokeStyle = '#ff00e1'; ctx.shadowBlur = 10; ctx.shadowColor = '#ff00e1';
+                ctx.setLineDash([5, 5]); ctx.lineDashOffset = time * 20; ctx.stroke();
+                ctx.beginPath(); ctx.arc(p1.x, p1.y, 15 + Math.sin(time*5)*3, 0, Math.PI*2);
+                ctx.fillStyle = 'rgba(255, 0, 225, 0.2)'; ctx.fill(); ctx.restore();
+            });
+            this.players.forEach((p, idx) => {
+                const {x, y} = this.getCoords(p.visPos);
+                ctx.save();
+                if (idx === this.turn) { ctx.shadowBlur = 20; ctx.shadowColor = p.color; }
+                ctx.beginPath(); ctx.arc(x, y, this.cellSize*0.35, 0, Math.PI*2);
+                ctx.fillStyle = '#000'; ctx.fill(); ctx.strokeStyle = p.color; ctx.lineWidth = 3; ctx.stroke();
+                ctx.font = `${this.cellSize*0.5}px Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(p.avatar, x, y); ctx.restore();
+            });
+            requestAnimationFrame(draw);
+        };
+        draw();
+    }
+};
+
+(function initStars() {
+    const canvas = document.getElementById('bg-stars');
+    const ctx = canvas.getContext('2d');
+    let w, h, stars = [];
+    const resize = () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        stars = Array.from({length: 200}, () => ({
+            x: Math.random() * w, y: Math.random() * h,
+            s: Math.random() * 2, v: Math.random() * 0.5
+        }));
+    };
+    const draw = () => {
+        ctx.fillStyle = '#010208'; ctx.fillRect(0,0,w,h); ctx.fillStyle = '#fff';
+        stars.forEach(s => {
+            ctx.globalAlpha = Math.random(); ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, Math.PI*2); ctx.fill();
+            s.y += s.v; if (s.y > h) s.y = 0;
+        });
+        requestAnimationFrame(draw);
+    };
+    window.onresize = resize; resize(); draw();
+})();
+
+Menu.init();
+</script>
+</body>
+</html>
